@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convite de Aniversário</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fbe2ea;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #7a2e1a;
+  }
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff8f5;
+    padding-bottom: 18px;
+  }
+
+  .arte-wrap { position: relative; }
+
+  /* A própria arte do convite (nome, data e horário já estão nela). */
+  .arte {
+    position: relative;
+    width: 100%;
+    display: block;
+    user-select: none;
+  }
+
+  /* Áreas clicáveis por cima da arte. Posições em % da imagem (941 x 1671). */
+  .area {
+    position: absolute;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 24px;
+  }
+  .area:focus-visible { outline: 3px dashed #e8557e; outline-offset: 2px; }
+  .area:hover { background: rgba(232, 85, 126, .08); }
+  #areaLocal { left: 22%; top: 67%; width: 56%; height: 8.4%; }
+  #areaConfirmar { left: 26.5%; top: 77.2%; width: 47%; height: 6.2%; }
+
+  /* Cartão de confirmação, no estilo do convite. */
+  .form {
+    margin: 22px 16px 10px;
+    padding: 24px 20px 26px;
+    text-align: center;
+    background: linear-gradient(180deg, #fff1f5 0%, #fde3ec 100%);
+    border: 2px dashed #f3b6c9;
+    border-radius: 28px;
+    box-shadow: 0 6px 18px rgba(232, 85, 126, .14);
+  }
+  .form .ornamento {
+    color: #e8557e;
+    font-size: 15px;
+    letter-spacing: 6px;
+    margin: 0 0 4px;
+  }
+  .form h2 {
+    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+    font-weight: normal;
+    font-size: 34px;
+    line-height: 1.1;
+    white-space: nowrap;
+    color: #e8557e;
+    margin: 0 0 8px;
+  }
+  .form p {
+    margin: 0 0 14px;
+    font-size: 16px;
+    color: #7a2e1a;
+  }
+  input[type="text"] {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 17px;
+    font-family: Georgia, serif;
+    color: #7a2e1a;
+    border: 2px solid #f3b6c9;
+    border-radius: 999px;
+    text-align: center;
+    background: #fff;
+    margin: 0 0 12px;
+    box-shadow: inset 0 2px 4px rgba(122, 46, 26, .05);
+  }
+  input[type="text"]::placeholder { color: #c9939f; font-style: italic; }
+  input[type="text"]:focus { outline: none; border-color: #e8557e; box-shadow: 0 0 0 4px rgba(232, 85, 126, .15); }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px 18px;
+    margin: 0 0 12px;
+    border: none;
+    border-radius: 999px;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    letter-spacing: .3px;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(180deg, #ef6f94 0%, #e8557e 100%);
+    box-shadow: 0 6px 14px rgba(232, 85, 126, .35);
+    transition: transform .1s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(232, 85, 126, .4); }
+  .btn:active { transform: translateY(1px); }
+  .btn.secundario {
+    background: #fff;
+    color: #b8456a;
+    border: 2px solid #f3b6c9;
+    box-shadow: 0 3px 8px rgba(122, 46, 26, .08);
+  }
+  .btn.preto { background: #3d2b3a; box-shadow: none; }
+  .btn:disabled { opacity: .55; cursor: default; transform: none; }
+  #aviso { min-height: 22px; font-size: 15px; font-weight: bold; color: #b8456a; margin: 4px 0 0; }
+
+  #confirmacao { display: none; padding: 10px 6px; }
+  #confirmacao.aberto { display: block; }
+  #confirmacao .icone { font-size: 56px; line-height: 1; }
+  #confirmacao h2 {
+    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+    font-size: 32px;
+    line-height: 1.15;
+    white-space: normal;
+    padding: 0 6px;
+    font-weight: normal;
+    color: #e8557e;
+    margin: 8px 0 4px;
+  }
+  #confirmacao p { margin: 0; font-size: 16px; line-height: 1.5; }
+
+  #modal { display: none; position: fixed; inset: 0; background: rgba(122, 46, 26, .45); align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+  #modal.aberto { display: flex; }
+  #modal .caixa { background: #fff8f5; border-radius: 24px; padding: 22px; max-width: 360px; width: 100%; text-align: center; border: 4px solid #fff; }
+  #modal .caixa p { font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 30px; margin: 0 0 8px; color: #7a2e1a; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="arte-wrap">
+    <img class="arte" src="convite.png" alt="Convite de aniversário">
+    <button class="area" id="areaLocal" type="button" aria-label="Localização: como chegar"></button>
+    <button class="area" id="areaConfirmar" type="button" aria-label="Confirmar presença"></button>
+  </div>
+
+  <section class="form" id="formulario">
+    <div id="blocoForm">
+      <p class="ornamento">♡ ♡ ♡</p>
+      <h2>Confirmar Presença</h2>
+      <p>Digite seu nome e escolha uma opção:</p>
+      <input type="text" id="nome" placeholder="Seu nome" maxlength="60" autocomplete="name">
+      <button class="btn" id="simBtn" type="button">✅ Presença confirmada</button>
+      <button class="btn secundario" id="naoBtn" type="button">❌ Não poderei comparecer</button>
+      <p id="aviso" role="status"></p>
+    </div>
+
+    <div id="confirmacao" role="status">
+      <div class="icone" id="confIcone"></div>
+      <h2 id="confTitulo"></h2>
+      <p id="confTexto"></p>
+    </div>
+  </section>
+</div>
+
+<div id="modal">
+  <div class="caixa">
+    <p>Como você quer chegar?</p>
+    <a class="btn" id="linkMaps" target="_blank" rel="noopener">🗺️ Abrir no Google Maps</a>
+    <a class="btn preto" id="linkUber" target="_blank" rel="noopener">🚗 Abrir no Uber</a>
+    <button class="btn secundario" id="fechar" type="button">Fechar</button>
+  </div>
+</div>
+
+<script>
+  // ====== PREENCHA AQUI ======
+  const CONFIG = {
+    nome: 'Júlia',
+    local: 'Nome do local, rua, número, bairro, cidade - UF',
+    scriptUrl: 'https://script.google.com/macros/s/AKfycbyjp0kMtKTn_w7DmhI_3RtNmtlhINdhSxyLeb4NwIuW2jkRtkyyexc22IsQN2rISsrK/exec'
+  };
+  // ===========================
+
+  const enc = encodeURIComponent;
+  const aviso = document.getElementById('aviso');
+  const nomeInput = document.getElementById('nome');
+
+  document.getElementById('linkMaps').href = `https://www.google.com/maps/search/?api=1&query=${enc(CONFIG.local)}`;
+  document.getElementById('linkUber').href = `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${enc(CONFIG.local)}`;
+
+  const modal = document.getElementById('modal');
+  document.getElementById('areaLocal').addEventListener('click', () => modal.classList.add('aberto'));
+  document.getElementById('fechar').addEventListener('click', () => modal.classList.remove('aberto'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('aberto'); });
+
+  document.getElementById('areaConfirmar').addEventListener('click', () => {
+    document.getElementById('formulario').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => nomeInput.focus(), 400);
+  });
+
+  function mostrarConfirmacao(nome, vai) {
+    document.getElementById('blocoForm').style.display = 'none';
+    document.getElementById('confIcone').textContent = vai ? '🌸' : '💌';
+    document.getElementById('confTitulo').textContent = vai ? 'Presença confirmada!' : 'Que pena!';
+    document.getElementById('confTexto').textContent = vai
+      ? `Oba, ${nome}! Te esperamos na festa da ${CONFIG.nome}. ✨`
+      : `Obrigado por avisar, ${nome}. Sentiremos sua falta! 💛`;
+    document.getElementById('confirmacao').classList.add('aberto');
+  }
+
+  async function confirmar(vai) {
+    const nome = nomeInput.value.trim();
+    if (!nome) {
+      aviso.textContent = 'Digite seu nome antes de confirmar.';
+      nomeInput.focus();
+      return;
+    }
+
+    const botoes = [document.getElementById('simBtn'), document.getElementById('naoBtn')];
+    botoes.forEach(b => b.disabled = true);
+    aviso.textContent = 'Registrando...';
+
+    if (!CONFIG.scriptUrl.startsWith('https://script.google.com/')) {
+      aviso.textContent = 'Página sem o endereço da planilha. Avise a organizadora.';
+      botoes.forEach(b => b.disabled = false);
+      return;
+    }
+
+    try {
+      // "no-cors": a página não consegue ler a resposta, mas a planilha recebe a linha.
+      await fetch(CONFIG.scriptUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ nome, resposta: vai ? 'sim' : 'não' })
+      });
+      mostrarConfirmacao(nome, vai);
+    } catch (e) {
+      aviso.textContent = 'Não consegui registrar sua resposta. Tente de novo.';
+      botoes.forEach(b => b.disabled = false);
+    }
+  }
+
+  document.getElementById('simBtn').addEventListener('click', () => confirmar(true));
+  document.getElementById('naoBtn').addEventListener('click', () => confirmar(false));
+</script>
+
+</body>
+</html>
